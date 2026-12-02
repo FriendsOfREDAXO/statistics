@@ -157,7 +157,7 @@ class ListData
             ],
             $sql->getArray(
                 'SELECT date, SUM(count) AS count FROM ' . rex::getTable($table)
-                . ' WHERE date BETWEEN :start AND :end GROUP BY date ORDER BY count DESC',
+                . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain() . ' GROUP BY date ORDER BY count DESC',
                 [
                     'start' => $this->filter_date_helper->date_start->format('Y-m-d'),
                     'end' => $this->filter_date_helper->date_end->format('Y-m-d'),
@@ -186,7 +186,7 @@ class ListData
             ],
             $sql->getArray(
                 'SELECT DATE_FORMAT(date, "%m.%Y") AS month, SUM(count) AS count, DATE_FORMAT(date, "%Y-%m") AS sort_value '
-                . 'FROM ' . rex::getTable($table)
+                . 'FROM ' . rex::getTable($table) . HiddenDomains::whereDomain()
                 . ' GROUP BY YEAR(date), MONTH(date) ORDER BY YEAR(date) DESC, MONTH(date) DESC'
             )
         );
@@ -211,7 +211,7 @@ class ListData
             ],
             $sql->getArray(
                 'SELECT DATE_FORMAT(date, "%Y") AS year, SUM(count) AS count '
-                . 'FROM ' . rex::getTable($table)
+                . 'FROM ' . rex::getTable($table) . HiddenDomains::whereDomain()
                 . ' GROUP BY YEAR(date) ORDER BY YEAR(date) DESC'
             )
         );

@@ -45,7 +45,7 @@ class Summary
             . 'IFNULL(SUM(count), 0) AS total, '
             . 'IFNULL(SUM(CASE WHEN date = :today THEN count ELSE 0 END), 0) AS today, '
             . 'IFNULL(SUM(CASE WHEN date BETWEEN :start AND :end THEN count ELSE 0 END), 0) AS filtered '
-            . 'FROM ' . rex::getTable('pagestats_visits_per_day'),
+            . 'FROM ' . rex::getTable('pagestats_visits_per_day') . HiddenDomains::whereDomain(),
             [
                 'today' => $today,
                 'start' => $this->filter_date_helper->date_start->format('Y-m-d'),
@@ -58,7 +58,7 @@ class Summary
             . 'IFNULL(SUM(count), 0) AS total, '
             . 'IFNULL(SUM(CASE WHEN date = :today THEN count ELSE 0 END), 0) AS today, '
             . 'IFNULL(SUM(CASE WHEN date BETWEEN :start AND :end THEN count ELSE 0 END), 0) AS filtered '
-            . 'FROM ' . rex::getTable('pagestats_visitors_per_day'),
+            . 'FROM ' . rex::getTable('pagestats_visitors_per_day') . HiddenDomains::whereDomain(),
             [
                 'today' => $today,
                 'start' => $this->filter_date_helper->date_start->format('Y-m-d'),
@@ -72,7 +72,7 @@ class Summary
         $visitsWeek = $sql->getArray(
             'SELECT IFNULL(SUM(count), 0) AS total '
             . 'FROM ' . rex::getTable('pagestats_visits_per_day')
-            . ' WHERE date BETWEEN :start AND :end',
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain(),
             [
                 'start' => $weekStart,
                 'end' => $weekEnd,
@@ -82,7 +82,7 @@ class Summary
         $visitorsWeek = $sql->getArray(
             'SELECT IFNULL(SUM(count), 0) AS total '
             . 'FROM ' . rex::getTable('pagestats_visitors_per_day')
-            . ' WHERE date BETWEEN :start AND :end',
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain(),
             [
                 'start' => $weekStart,
                 'end' => $weekEnd,
@@ -92,7 +92,7 @@ class Summary
         $topArticle = $sql->getArray(
             'SELECT url, SUM(count) AS total '
             . 'FROM ' . rex::getTable('pagestats_visits_per_url')
-            . ' WHERE date BETWEEN :start AND :end '
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andUrl() . ' '
             . 'GROUP BY url ORDER BY total DESC LIMIT 1',
             [
                 'start' => $weekStart,

@@ -105,7 +105,7 @@ class chartData
         $dec_last = new DateTimeImmutable('first day of january next year');
         $visits_per_day = $sql->getArray(
             'SELECT date, IFNULL(SUM(count),0) AS count FROM ' . rex::getTable('pagestats_visits_per_day')
-            . ' WHERE date BETWEEN :start AND :end GROUP BY date ORDER BY date ASC',
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain() . ' GROUP BY date ORDER BY date ASC',
             ['start' => $jan_first->format('Y-m-d'), 'end' => $dec_last->format('Y-m-d')]
         );
 
@@ -235,7 +235,7 @@ class chartData
         }
 
         $sql = rex_sql::factory();
-        $domains = $sql->getArray('SELECT DISTINCT domain FROM ' . rex::getTable($table) . ' ORDER BY domain ASC');
+        $domains = $sql->getArray('SELECT DISTINCT domain FROM ' . rex::getTable($table) . HiddenDomains::whereDomain() . ' ORDER BY domain ASC');
 
         return array_values(array_filter(array_map(static fn(array $row): string => (string) ($row['domain'] ?? ''), $domains), static fn(string $domain): bool => '' !== $domain));
     }
@@ -249,9 +249,9 @@ class chartData
         $sql = rex_sql::factory();
         $min_max_date = $sql->getArray(
             'SELECT MIN(min_date) AS min_date, MAX(max_date) AS max_date FROM ('
-            . ' SELECT MIN(date) AS min_date, MAX(date) AS max_date FROM ' . rex::getTable('pagestats_visits_per_day')
+            . ' SELECT MIN(date) AS min_date, MAX(date) AS max_date FROM ' . rex::getTable('pagestats_visits_per_day') . HiddenDomains::whereDomain()
             . ' UNION ALL '
-            . ' SELECT MIN(date) AS min_date, MAX(date) AS max_date FROM ' . rex::getTable('pagestats_visitors_per_day')
+            . ' SELECT MIN(date) AS min_date, MAX(date) AS max_date FROM ' . rex::getTable('pagestats_visitors_per_day') . HiddenDomains::whereDomain()
             . ' ) history'
         );
 
@@ -300,7 +300,7 @@ class chartData
 
         $sql = rex_sql::factory();
         $rows = $sql->getArray(
-            'SELECT date, domain, count FROM ' . rex::getTable($table) . ' WHERE date BETWEEN :start AND :end ORDER BY date ASC',
+            'SELECT date, domain, count FROM ' . rex::getTable($table) . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain() . ' ORDER BY date ASC',
             [
                 'start' => $this->filter_date_helper->date_start->format('Y-m-d'),
                 'end' => $this->filter_date_helper->date_end->format('Y-m-d'),
@@ -373,7 +373,7 @@ class chartData
         $sql = rex_sql::factory();
         $rows = $sql->getArray(
             'SELECT YEAR(date) AS year, MONTH(date) AS month, domain, SUM(count) AS count '
-            . 'FROM ' . rex::getTable($table) . ' '
+            . 'FROM ' . rex::getTable($table) . HiddenDomains::whereDomain() . ' '
             . 'GROUP BY year, month, domain '
             . 'ORDER BY year ASC, month ASC'
         );
@@ -446,7 +446,7 @@ class chartData
         $sql = rex_sql::factory();
         $rows = $sql->getArray(
             'SELECT YEAR(date) AS year, domain, SUM(count) AS count '
-            . 'FROM ' . rex::getTable($table) . ' '
+            . 'FROM ' . rex::getTable($table) . HiddenDomains::whereDomain() . ' '
             . 'GROUP BY year, domain '
             . 'ORDER BY year ASC'
         );

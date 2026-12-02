@@ -1,6 +1,7 @@
 <?php
 
 use AndiLeni\Statistics\DateFilter;
+use AndiLeni\Statistics\HiddenDomains;
 use AndiLeni\Statistics\Pages;
 use AndiLeni\Statistics\PageDetails;
 use AndiLeni\Statistics\StatsChartConfig;
@@ -87,7 +88,7 @@ if ($request_url !== '' && !$ignore_page) {
 
 // list of all pages
 $sql = rex_sql::factory();
-$domains = $sql->getArray('SELECT distinct domain FROM ' . rex::getTable('pagestats_visits_per_day'));
+$domains = $sql->getArray('SELECT distinct domain FROM ' . rex::getTable('pagestats_visits_per_day') . HiddenDomains::whereDomain());
 $domain_select = '<div class="statistics-pages-domain-filter">';
 $domain_select .= '<label for="stats_domain_select">' . rex_escape($addon->i18n('statistics_domain_filter_label')) . '</label>';
 $domain_select .= '<select id="stats_domain_select" class="form-control">';
