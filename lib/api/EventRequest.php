@@ -62,7 +62,9 @@ class EventRequest
      */
     public function shouldSave(): bool
     {
-        $hash_string = $this->userAgent . $this->clientIPAddress . $this->name;
+        // same as Visit::shouldSaveVisitor(): never hash the full IP address
+        $anonymizedClientIp = Visit::anonymizeIpAddress($this->clientIPAddress);
+        $hash_string = $this->userAgent . $anonymizedClientIp . $this->name;
         $hash = hash('sha1', $hash_string);
 
         $sql = rex_sql::factory();
