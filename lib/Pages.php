@@ -117,9 +117,11 @@ class Pages
         $urlHash = md5($request_url);
         $sum_per_day = $sql->getArray('select date, sum(count) as "count" from ' . rex::getTable('pagestats_visits_per_url') . ' where url_hash = :url_hash and url = :url group by date', ['url_hash' => $urlHash, 'url' => $request_url]);
 
-        // reduce visits per day by these factors
+        // reduce visits per day by these factors, only for the domain the url belongs to
+        // (tracked urls are stored as host + request uri, see boot.php)
+        $domain = explode('/', $request_url, 2)[0];
         foreach ($sum_per_day as $e) {
-            $sql->setQuery('update ' . rex::getTable('pagestats_visits_per_day') . ' set count = count - :v where date = :date', ['v' => $e['count'], 'date' => $e['date']]);
+            $sql->setQuery('update ' . rex::getTable('pagestats_visits_per_day') . ' set count = GREATEST(count - :v, 0) where date = :date and domain = :domain', ['v' => $e['count'], 'date' => $e['date'], 'domain' => $domain]);
         }
 
         $sql->setQuery('delete from ' . rex::getTable('pagestats_visits_per_url') . ' where url_hash = :url_hash and url = :url', ['url_hash' => $urlHash, 'url' => $request_url]);
