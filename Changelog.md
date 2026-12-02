@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.8] - 02.12.2026
+
+-   Die Einstellung „Ausgeblendete Domains“ wirkt jetzt tatsächlich: Sie wurde bisher gespeichert, aber nirgends ausgewertet. Ausgeblendete Domains fehlen nun in Kennzahlen, Haupt-Charts und Tabellen, Heatmap, Seitenliste samt Domain-Auswahl, Google-Kampagnen, Ausstiegsseiten und PDF-Bericht. Browser-, Geräte-, Länder- und Verweisdaten haben keinen Domain-Bezug und bleiben ungefiltert (#96, #163)
+-   PDF-Bericht: Aktive Tage werden je Datum gezählt statt je Kombination aus Tag und Domain. Bei mehreren Domains ergab das bisher zu viele Tage, z. B. 476 statt 365 für ein Jahr (#163)
+-   „Ignorieren und löschen“ in der Seitenliste zieht die Aufrufe nur noch bei der Domain der URL ab und nie unter 0. Bisher sanken bei mehreren Domains die Tageszahlen aller Domains, teils bis ins Negative (#164)
+-   Event-API: Der Prüfwert gegen Doppelzählung in `rex_pagestats_hash` wird aus der gekürzten statt der vollen IP-Adresse gebildet, wie schon bei den Seitenaufrufen. Aus dem ungesalzenen Hash ließ sich die IPv4-Adresse zurückrechnen (#162)
+
 ## [3.7.7] - 29.10.2026
 
 -   Media-Tracking bricht bei großen Dateien (z. B. Video-Downloads/Range-Requests) nicht mehr mit `MySQL server has gone away` ab: Der Zähl-UPDATE läuft nach dem Senden der Datei, wenn die DB-Verbindung durch `wait_timeout` oder Client-Abbruch bereits getrennt sein kann. Es wird jetzt einmal neu verbunden und andernfalls still verworfen, statt das System-Log zu fluten. Dadurch entfällt auch der Folgefehler `Cannot modify header information – headers already sent` (#161)
