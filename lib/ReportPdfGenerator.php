@@ -114,7 +114,7 @@ class ReportPdfGenerator
         )[0]['total'] ?? 0);
 
         $activeDays = (int) ($sql->getArray(
-            'SELECT COUNT(*) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end AND count > 0' . HiddenDomains::andDomain(),
+            'SELECT COUNT(DISTINCT date) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end AND count > 0' . HiddenDomains::andDomain(),
             [
                 'start' => $start->format('Y-m-d'),
                 'end' => $end->format('Y-m-d'),
