@@ -84,13 +84,23 @@ class Lastpage
         $sql = rex_sql::factory();
         $query = 'SELECT lastpage, COUNT(*) AS count FROM ' . rex::getTable('pagestats_sessionstats');
         $params = [];
+        $conditions = [];
 
         if (null !== $this->filter_date_helper) {
-            $query .= ' WHERE DATE(lastvisit) BETWEEN :start AND :end';
+            $conditions[] = 'DATE(lastvisit) BETWEEN :start AND :end';
             $params = [
                 'start' => $this->filter_date_helper->date_start->format('Y-m-d'),
                 'end' => $this->filter_date_helper->date_end->format('Y-m-d'),
             ];
+        }
+
+        $hiddenDomainCondition = HiddenDomains::urlCondition('lastpage');
+        if ('' !== $hiddenDomainCondition) {
+            $conditions[] = $hiddenDomainCondition;
+        }
+
+        if ([] !== $conditions) {
+            $query .= ' WHERE ' . implode(' AND ', $conditions);
         }
 
         $query .= ' GROUP BY lastpage ORDER BY count DESC';

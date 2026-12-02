@@ -98,7 +98,7 @@ class ReportPdfGenerator
         $sql = rex_sql::factory();
 
         $visits = (int) ($sql->getArray(
-            'SELECT IFNULL(SUM(count),0) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end',
+            'SELECT IFNULL(SUM(count),0) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain(),
             [
                 'start' => $start->format('Y-m-d'),
                 'end' => $end->format('Y-m-d'),
@@ -106,7 +106,7 @@ class ReportPdfGenerator
         )[0]['total'] ?? 0);
 
         $visitors = (int) ($sql->getArray(
-            'SELECT IFNULL(SUM(count),0) AS total FROM ' . rex::getTable('pagestats_visitors_per_day') . ' WHERE date BETWEEN :start AND :end',
+            'SELECT IFNULL(SUM(count),0) AS total FROM ' . rex::getTable('pagestats_visitors_per_day') . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain(),
             [
                 'start' => $start->format('Y-m-d'),
                 'end' => $end->format('Y-m-d'),
@@ -114,7 +114,7 @@ class ReportPdfGenerator
         )[0]['total'] ?? 0);
 
         $activeDays = (int) ($sql->getArray(
-            'SELECT COUNT(*) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end AND count > 0',
+            'SELECT COUNT(DISTINCT date) AS total FROM ' . rex::getTable('pagestats_visits_per_day') . ' WHERE date BETWEEN :start AND :end AND count > 0' . HiddenDomains::andDomain(),
             [
                 'start' => $start->format('Y-m-d'),
                 'end' => $end->format('Y-m-d'),
@@ -124,7 +124,7 @@ class ReportPdfGenerator
         $topPageRow = $sql->getArray(
             'SELECT url AS item, SUM(count) AS total'
             . ' FROM ' . rex::getTable('pagestats_visits_per_url')
-            . ' WHERE date BETWEEN :start AND :end'
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andUrl()
             . ' GROUP BY url'
             . ' ORDER BY total DESC'
             . ' LIMIT 1',
@@ -174,6 +174,7 @@ class ReportPdfGenerator
             'SELECT ' . $column . ' AS item, SUM(count) AS total'
             . ' FROM ' . $tableName
             . ' WHERE date BETWEEN :start AND :end'
+            . ('url' === $column ? HiddenDomains::andUrl() : '')
             . ' GROUP BY ' . $column
             . ' ORDER BY total DESC'
             . ' LIMIT ' . (int) $limit,
@@ -269,7 +270,7 @@ class ReportPdfGenerator
         $rows = $sql->getArray(
             'SELECT date, IFNULL(SUM(count),0) AS total'
             . ' FROM ' . rex::getTable('pagestats_visits_per_day')
-            . ' WHERE date BETWEEN :start AND :end'
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andDomain()
             . ' GROUP BY date'
             . ' ORDER BY date ASC',
             [

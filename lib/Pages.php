@@ -245,7 +245,7 @@ class Pages
             . 'FROM ('
             . ' SELECT url, url_hash, IFNULL(SUM(count), 0) AS count'
             . ' FROM ' . rex::getTable('pagestats_visits_per_url')
-            . ' WHERE date BETWEEN :start AND :end'
+            . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andUrl()
             . ' GROUP BY url_hash, url'
             . ') agg ';
 
@@ -253,7 +253,7 @@ class Pages
             $query .= 'LEFT JOIN ('
                 . ' SELECT url, url_hash, IFNULL(SUM(count), 0) AS unique_visitors'
                 . ' FROM ' . rex::getTable('pagestats_visitors_per_url')
-                . ' WHERE date BETWEEN :start AND :end'
+                . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andUrl()
                 . ' GROUP BY url_hash, url'
                 . ') vis ON vis.url_hash = agg.url_hash AND vis.url = agg.url ';
         }

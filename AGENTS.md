@@ -118,6 +118,14 @@ Wenn ein neuer Block lazy werden soll, die Logik nicht direkt in `pages/stats.ph
 - Filter- und Standard-Section-Rendering für `pages.php`, `referer.php`, `media.php` und `events.php` sollte über `StatsSubpageRenderer.php` laufen.
 - Dadurch bleiben die Seiten auf Datenbeschaffung und Seitenspezifika beschränkt, statt REDAXO-Section-Boilerplate zu duplizieren.
 
+### Ausgeblendete Domains
+
+- Die Einstellung `statistics_hidden_domains` wird beim Lesen über `lib/HiddenDomains.php` angewendet. Erfasst wird weiterhin alles.
+- Neue Leseabfragen auf `pagestats_visits_per_day` oder `pagestats_visitors_per_day` hängen `HiddenDomains::andDomain()` bzw. `whereDomain()` an.
+- Neue Leseabfragen auf URL-Spalten (`pagestats_visits_per_url`, `pagestats_visitors_per_url`, `pagestats_sessionstats.lastpage`) hängen `HiddenDomains::andUrl()` an oder nutzen `urlCondition()`. Getrackte URLs beginnen mit dem Host, der Filter prüft deshalb auf den Präfix `host/`.
+- `pagestats_data`, `pagestats_referer`, Medien und Events haben keinen Domain-Bezug und werden nicht gefiltert.
+- Detailansichten einer einzelnen URL bleiben ungefiltert, weil sie gezielt aufgerufen werden.
+
 ### Gemeinsame Datenbasis für Chart und Tabelle
 
 In Detail- und Statistikklassen ist das bevorzugte Muster:

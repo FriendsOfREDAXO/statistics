@@ -1,6 +1,7 @@
 <?php
 
 use AndiLeni\Statistics\DateFilter;
+use AndiLeni\Statistics\HiddenDomains;
 use AndiLeni\Statistics\StatsSubpageRenderer;
 
 $addon = rex_addon::get('statistics');
@@ -128,7 +129,7 @@ $extractCampaignData = static function (string $url) use ($trackedParams, $addon
 $sql = rex_sql::factory();
 $urlRows = $sql->getArray(
     'SELECT url, SUM(count) AS count FROM ' . rex::getTable('pagestats_visits_per_url')
-    . ' WHERE date BETWEEN :start AND :end GROUP BY url ORDER BY count DESC LIMIT 3000',
+    . ' WHERE date BETWEEN :start AND :end' . HiddenDomains::andUrl() . ' GROUP BY url ORDER BY count DESC LIMIT 3000',
     [
         'start' => $filterDateHelper->date_start->format('Y-m-d'),
         'end' => $filterDateHelper->date_end->format('Y-m-d'),

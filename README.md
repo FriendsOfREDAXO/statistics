@@ -72,6 +72,14 @@ Zusätzlich können in den Addon-Einstellungen eigene Regeln gepflegt werden:
 
 Damit ist nachvollziehbar, welche Anfragen bei der Bereinigung aus den Statistikdaten entfernt werden.
 
+### Domains in Auswertungen ausblenden
+
+In den Einstellungen lassen sich Domains eintragen, die in den Auswertungen nicht auftauchen sollen, etwa eine Test- oder Admin-Domain. Eine Domain steht pro Zeile. Schema, Pfad und Port werden ignoriert, `https://test.example.de/` meint also dasselbe wie `test.example.de`.
+
+Ausgeblendet werden die Domains bei Aufrufen und Besuchern, in den Haupt-Charts und Tabellen, der Seitenliste, den Google-Kampagnen, den Ausstiegsseiten und im PDF-Bericht. Browser, Geräte, Länder und Verweise speichert das Addon ohne Domain. Diese Werte enthalten deshalb weiterhin alle Domains.
+
+Die Einstellung filtert nur die Anzeige. Erfasst werden die Domains weiterhin, und wer den Eintrag wieder entfernt, sieht die vollständigen Zahlen.
+
 ## Architektur
 
 Das Addon besteht im Kern aus drei Bereichen:
