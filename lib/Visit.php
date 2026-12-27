@@ -547,6 +547,18 @@ class Visit
 
                 return;
             } catch (rex_sql_exception $e) {
+                // A lost database connection (e.g. "MySQL server has gone away")
+                // can occur at RESPONSE_SHUTDOWN when the connection timed out
+                // (wait_timeout) while the page was being delivered. The deferred
+                // statistics write is non-critical and must never surface as a
+                // fatal request error. Retrying cannot recover a dead connection,
+                // so we log it and stop instead of re-throwing.
+                if ($this->isLostConnectionException($e)) {
+                    rex_logger::logException($e);
+
+                    return;
+                }
+
                 $isLockConflict = $this->isRetryableLockException($e);
 
                 if (!$isLockConflict) {
@@ -568,6 +580,20 @@ class Visit
         $errorCode = $exception->getErrorCode();
 
         return 1205 === $errorCode || 1213 === $errorCode;
+    }
+
+    /**
+     * Detects a lost database connection: MySQL error 2006 ("server has gone
+     * away") or 2013 ("Lost connection to MySQL server during query").
+     *
+     * These happen when the connection was closed (e.g. wait_timeout) before the
+     * deferred statistics write in RESPONSE_SHUTDOWN runs. The same dead
+     * connection cannot be reused, so callers treat it as non-fatal to avoid
+     * aborting an already delivered request.
+     */
+    private function isLostConnectionException(rex_sql_exception $exception): bool
+    {
+        return in_array($exception->getErrorCode(), [2006, 2013], true);
     }
 
 
