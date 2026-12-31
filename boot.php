@@ -143,6 +143,24 @@ rex_extension::register('RESPONSE_SHUTDOWN', function () use ($statistics_has_ba
         if ($trackingPaused) {
             return;
         }
+
+        // The RESPONSE_SHUTDOWN handler runs after the page has been delivered.
+        // On a slow request the database connection can already have been closed
+        // by the server (wait_timeout), so the first statistics query would abort
+        // the request with "MySQL server has gone away" (error 2006 / 2013).
+        // Statistics are non-critical: probe the connection once and skip tracking
+        // entirely if it is gone, instead of raising a fatal error. A successful
+        // probe means the connection is alive for the queries that follow.
+        try {
+            rex_sql::factory()->setQuery('SELECT 1');
+        } catch (rex_sql_exception $e) {
+            if (in_array($e->getErrorCode(), [2006, 2013], true)) {
+                rex_logger::logException($e);
+                return;
+            }
+            throw $e;
+        }
+
         $log_all = $addon->getConfig('statistics_log_all');
         $ignore_backend_loggedin = $addon->getConfig('statistics_ignore_backend_loggedin');
 
